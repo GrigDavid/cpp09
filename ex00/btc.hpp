@@ -12,5 +12,6 @@
 bool checkDate(const std::string &date);
 std::map<std::string, double> readDB(const std::string &name, std::string sep);
 double getRate(std::map<std::string, double> rates, const std::string &date);
+double readDouble(const std::string& rate);
 
 #endif

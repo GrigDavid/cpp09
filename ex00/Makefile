@@ -1,6 +1,6 @@
 CXX = c++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -g3
-SRCS = main.cpp getRate.cpp readDB.cpp checkDate.cpp
+SRCS = main.cpp getRate.cpp readDB.cpp checkDate.cpp readInput.cpp
 OBJS = $(SRCS:.cpp=.o)
 NAME = btc
 

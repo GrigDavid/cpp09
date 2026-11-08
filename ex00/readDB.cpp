@@ -1,6 +1,6 @@
 #include "btc.hpp"
 
-static double	readRate(const std::string& rate)
+double	readDouble(const std::string& rate)
 {
 	double res;
 	char *endptr;
@@ -8,28 +8,33 @@ static double	readRate(const std::string& rate)
 	res = std::strtod(rate.c_str(), &endptr);
 	if (*endptr || errno == ERANGE){
 
-		std::cout << rate << std::endl;
-		throw std::runtime_error("Error: Data format is wrong.");}
-	
+		return (-1);
+	}
 	return (res);
 }
 
-static void	addToMap(std::map<std::string, double>& database, const std::string& buf, std::string sep)
+static void	addToMap(std::map<std::string, double>& database, const std::string& buf)
 {
 	std::size_t sepPos;
-	sepPos = buf.find(sep);
+
+	sepPos = buf.find(" | ");
 	if (sepPos == std::string::npos)
-		throw std::runtime_error("Error: Data format is wrong.");
+		throw std::runtime_error("Error: Data format is wrong: " + buf + ".");
 	std::string date = buf.substr(0, sepPos);
-	std::string rate = buf.substr(sepPos + sep.length(), buf.length() - sepPos - sep.length());
+	std::string rate = buf.substr(sepPos + 3, buf.length() - sepPos - 3);
 	if (!checkDate(date))
 	{
-		throw std::runtime_error("Error: Data format is wrong.");
+		throw std::runtime_error("Error: Data format is wrong: " + buf + ".");
 	}
-	database[date] = readRate(rate);
+	double num = readDouble(rate);
+	if (num < 0)
+	{
+		throw std::runtime_error("Error: Data format is wrong: " + buf + ".");
+	}
+	database[date] = num;
 }
 
-std::map<std::string, double> readDB(const std::string &name, std::string sep)
+std::map<std::string, double> readDB(const std::string &name)
 {
 	std::ifstream inputFile(name.c_str());
 
@@ -40,22 +45,15 @@ std::map<std::string, double> readDB(const std::string &name, std::string sep)
 
 	std::string buf;
 	std::map<std::string, double> database;
-	if (sep == ",")
-	{
-		if (!std::getline(inputFile, buf))
-			throw std::runtime_error("Error: Empty file.");
-		if (buf.find("date") != 0 || buf.find("exchange_rate") != buf.length() - std::strlen("exchange_rate")){//
-			throw std::runtime_error("Error: Wrong file format.");
-		}
-		sep = buf.substr(4, buf.find("exchange_rate") - 4);
-		//if (buf != "date,exchange_rate")//maybe use the separator in the first line?
-		//	throw std::runtime_error("Error: Wrong file format.");
-	}
+	if (!std::getline(inputFile, buf))
+		throw std::runtime_error("Error: Empty file " + name + ".");
+	if (buf != "date | exchange_rate")
+		throw std::runtime_error("Error: Wrong header in file " + name + ": " + buf + ".");
 	while (std::getline(inputFile, buf))
 	{
-		addToMap(database, buf, sep);
+		addToMap(database, buf);
 	}
 	if (database.empty())
-		throw std::runtime_error("Error: Empty file.");
+		throw std::runtime_error("Error: Empty file " + name + ".");
 	return (database);
 }

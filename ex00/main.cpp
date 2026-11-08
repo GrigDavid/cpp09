@@ -13,7 +13,7 @@ int main(int argc, char **argv)
 	try
 	{
 		rates = readDB("./cpp_09/data.csv", ",");
-		//inputFile = readDB((std::string)argv[1], " | ");
+		inputFile = readDB((std::string)argv[1], " | ");
 
 		for (std::map<std::string, double>::iterator it = rates.begin(); it != rates.end(); ++it)
 		{
