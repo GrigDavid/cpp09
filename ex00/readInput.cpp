@@ -1,8 +1,8 @@
 #include "btc.hpp"
 
-static double getRate(std::map<std::string, double> rates, const std::string &date)
+static double getRate(const std::map<std::string, double> &rates, const std::string &date)
 {
-	std::map<std::string, double>::iterator it = rates.upper_bound(date);
+	std::map<std::string, double>::const_iterator it = rates.upper_bound(date);
 
 	if (it == rates.begin())
 	{
@@ -11,27 +11,29 @@ static double getRate(std::map<std::string, double> rates, const std::string &da
 	return ((--it)->second);
 }
 
-static bool checkValue(const std::string &val)
-{
-	for (size_t i = 0; i < val.length(); i++)
-	{
-		if (val.at(i) < '0' || val.at(i) > '9')
-			return (false);
-	}
-	return (true);
-}
 
-static double getRes(double rate, const std::string &valueStr)
+static double getRes(double rate, const std::string &valueStr, const std::string &buf)
 {
-	double value  = readDouble(valueStr);
-	if (errno == ERANGE)
-	if (rate < 0)
+	double val;
+	char *endptr;
+
+	val = std::strtod(valueStr.c_str(), &endptr);
+	if (*endptr || valueStr == "" || val != val)
+	{
+		std::cout << "Error: bad input => " << buf << std::endl;
 		return (-1);
-	if (value < 0)
-		return (value);
-	if (value > 1000)
+	}
+	else if (val < 0)
+	{
+		std::cout << "Error: not a positive number." << std::endl;
 		return (-1);
-	return (rate * value);
+	}
+	else if (val > 1000)
+	{
+		std::cout << "Error: too large a number." << std::endl;
+		return (-1);
+	}
+	return (rate * val);
 }
 
 void readInput(const std::string &name, const std::map<std::string, double> &db)
@@ -53,7 +55,6 @@ void readInput(const std::string &name, const std::map<std::string, double> &db)
 		throw std::runtime_error("Error: Wrong header in file " + name + ": " + buf + ".");
 	while (std::getline(inputFile, buf))
 	{
-		//IMPORTANT: replace all throws, this part should print error and move to the next input
 		sepPos = buf.find(" | ");
 		if (sepPos == std::string::npos)
 		{
@@ -67,23 +68,13 @@ void readInput(const std::string &name, const std::map<std::string, double> &db)
 			std::cout << "Error: bad input => " << buf << std::endl;
 			continue;
 		}
-		if (!checkValue(value))
-		{
-			continue;
-		}
 		rate = getRate(db, date);
 		if (rate < 0)
 		{
-			std::cout << "Couldn't find date: " << buf << std::endl;
+			std::cout << "Error: bad input => " << buf << std::endl;
 			continue;
 		}
-		res = getRes(rate, value);
-		if (res == -1)
-			std::cout << "Error: too large a number." << std::endl;
-		else if (res == -2)
-			std::cout << "Error: bad input => " << buf << std::endl;
-		else if (res == -3)
-			std::cout << "Error: not a positive number." << std::endl;
+		res = getRes(rate, value, buf);
 		if (res < 0)
 			continue;
 		std::cout << date << " => " << value << " = " << res << std::endl;

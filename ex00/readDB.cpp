@@ -1,29 +1,30 @@
 #include "btc.hpp"
 
-double	readDouble(const std::string& rate)
+static double	readDouble(const std::string& rate)
 {
 	double res;
 	char *endptr;
+	
+	if (rate == "")
+		return (-1);
 	errno = 0;
 	res = std::strtod(rate.c_str(), &endptr);
-	if (errno == ERANGE)
-		return (-1);
-	if (*endptr)
+	if (errno == ERANGE || *endptr || res < 0 || res != res)
 	{
-		return (-2);
+		return (-1);
 	}
-	if (res < 0)
-		return (-3);
 	return (res);
 }
 
-static void	addToMap(std::map<std::string, double>& database, const std::string& buf)
+static void	addToMap(std::map<std::string, double>& database, std::string& buf)
 {
 	std::size_t sepPos;
 
 	sepPos = buf.find(",");
 	if (sepPos == std::string::npos)
+	{
 		throw std::runtime_error("Error: Data format is wrong: " + buf + ".");
+	}
 	std::string date = buf.substr(0, sepPos);
 	std::string rate = buf.substr(sepPos + 1, buf.length() - sepPos - 1);
 	if (!checkDate(date))

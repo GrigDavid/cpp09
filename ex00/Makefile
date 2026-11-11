@@ -1,6 +1,7 @@
 CXX = c++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -g3
-SRCS = main.cpp getRate.cpp readDB.cpp checkDate.cpp readInput.cpp
+SRCS = main.cpp readDB.cpp checkDate.cpp readInput.cpp
+DEPS = btc.hpp
 OBJS = $(SRCS:.cpp=.o)
 NAME = btc
 
@@ -9,7 +10,7 @@ all: $(NAME)
 $(NAME): $(OBJS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
-%.o: %.cpp
+%.o: %.cpp $(DEPS)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
