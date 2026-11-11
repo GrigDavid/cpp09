@@ -1,9 +1,9 @@
 CXX = c++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -g3
-SRCS = main.cpp readDB.cpp checkDate.cpp readInput.cpp
-DEPS = btc.hpp
+SRCS = main.cpp BitcoinExchange.cpp
+DEPS = BitcoinExchange.hpp
 OBJS = $(SRCS:.cpp=.o)
-NAME = btc
+NAME = BitcoinExchange
 
 all: $(NAME)
 
