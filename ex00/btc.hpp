@@ -8,10 +8,12 @@
 # include <fstream>
 # include <exception>
 # include <iomanip>
+# include <cstdlib>
 
 bool checkDate(const std::string &date);
-std::map<std::string, double> readDB(const std::string &name, std::string sep);
+std::map<std::string, double> readDB(const std::string &name);
 double getRate(std::map<std::string, double> rates, const std::string &date);
 double readDouble(const std::string& rate);
+void readInput(const std::string &name, const std::map<std::string, double> &db);
 
 #endif
