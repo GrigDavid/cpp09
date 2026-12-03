@@ -2,8 +2,9 @@
 #include <cstdlib>
 #include <iostream>
 
-void insertI(std::deque<int>& order,
-			const std::deque<int>& arr,
+template <typename T>
+static void insertI(T& order,
+			const T& arr,
 			int loserChunk,
 			size_t step,
 			int start,
@@ -27,23 +28,19 @@ void insertI(std::deque<int>& order,
 }
 
 
-int indexArrToJac(int n)
+static int indexArrToJac(int n)
 {
 	return ((n + 1) / 2);
 }
 
-int indexJacToArr(int n)
-{
-	return (n * 2 - 1);
-}
-
-void swapRange(std::deque<int> &arr, size_t a, size_t b, size_t step)
+template <typename T>
+static void swapRange(T &arr, size_t a, size_t b, size_t step)
 {
 	for(size_t i = 0; i < step; ++i)
 		std::swap(arr[i + a], arr[i + b]);
 }
-
-void sort(std::deque<int> &arr, size_t step = 1)
+template <typename T>
+static void sort(T &arr, size_t step = 1)
 {
 	//recursion end
 	if (step * 2 > arr.size())
@@ -60,7 +57,7 @@ void sort(std::deque<int> &arr, size_t step = 1)
 	sort(arr, step * 2);
 
 	//inserting losers
-	std::deque<int> order;
+	T order;
 
 	order.push_back(0);
 	for (size_t i = 1; i < arr.size() / step; i += 2)
@@ -98,7 +95,7 @@ void sort(std::deque<int> &arr, size_t step = 1)
 	}
 
 	//rebuilding arr by order
-	std::deque<int> sorted;
+	T sorted;
 	for (size_t i = 0; i < order.size(); i++)
 	{
 		sorted.insert(sorted.end(), arr.begin() + order[i] * step, arr.begin() + (order[i] + 1) * step);
@@ -115,12 +112,31 @@ std::deque<int> PMergeMe::sortDeque(char **argv)
 	{
 		arr.push_back(std::atoi(argv[i]));
 	}
-	sort(arr);
+	sort<std::deque<int> >(arr);
 	return (arr);
-	//printArr(arr);
+}
+
+std::vector<int> PMergeMe::sortVector(char **argv)
+{
+	std::vector<int> arr;
+
+	for (int i = 1; argv[i]; ++i)
+	{
+		arr.push_back(std::atoi(argv[i]));
+	}
+	sort<std::vector<int> >(arr);
+	return (arr);
 }
 
 void PMergeMe::print(const std::deque<int> &arr)
+{
+	for (size_t i = 0; i < arr.size(); i++)
+	{
+		std::cout << arr[i] << std::endl;
+	}
+}
+
+void PMergeMe::print(const std::vector<int> &arr)
 {
 	for (size_t i = 0; i < arr.size(); i++)
 	{
