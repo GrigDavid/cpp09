@@ -1,9 +1,9 @@
 CXX = c++
-CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -g3
-SRCS = main.cpp PMergeMe.cpp
-DEPS = PMergeMe.hpp
+CXXFLAGS = -Wall -Wextra -Werror -std=c++98
+SRCS = main.cpp PmergeMe.cpp
+DEPS = PmergeMe.hpp
 OBJS = $(SRCS:.cpp=.o)
-NAME = PMergeMe
+NAME = PmergeMe
 
 all: $(NAME)
 

@@ -1,8 +1,9 @@
 #include "RPN.hpp"
+#include <list>
 
 bool RPN(const std::string &input)
 {
-	std::stack<int> exp;
+	std::stack<int, std::list<int> > exp;
 	long long tmp;
 	char cur;
 
